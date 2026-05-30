@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>MFA TOTP</title>
+</head>
+<body>
+
+<h2>Generar QR MFA</h2>
+
+<button onclick="generarQR()">Generar QR</button>
+
+<br><br>
+
+<img id="qr" width="250">
+
+<h2>Validar Token</h2>
+
+<input id="token" placeholder="Ingresa el token">
+
+<button onclick="validar()">
+  Validar
+</button>
+
+<p id="resultado"></p>
+
+<script>
+
+async function generarQR() {
+
+  const respuesta =
+    await fetch('http://localhost:4000/generate');
+
+  const data = await respuesta.json();
+
+  document.getElementById('qr').src = data.qr;
+}
+
+async function validar() {
+
+  const token =
+    document.getElementById('token').value;
+
+  const respuesta =
+    await fetch('http://localhost:4000/validate', {
+      method: 'POST',
+      headers: {
+        'Content-Type':'application/json'
+      },
+      body: JSON.stringify({ token })
+    });
+
+  const data = await respuesta.json();
+
+  document.getElementById('resultado').innerHTML =
+    data.valid
+      ? '✅ Token válido'
+      : '❌ Token inválido';
+}
+
+</script>
+
+</body>
+</html>
